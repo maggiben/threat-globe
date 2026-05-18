@@ -32,10 +32,14 @@ export const translateFromPath = function (object, path, useQuaternion) {
   }
 }
 
-export const repeatObjectsAlongPath = function (object, path, segments = 24) {
+export const repeatObjectsAlongPath = function (createObject, path, segments = 24) {
   const points = path.getSpacedPoints(segments);
+  const instantiate = typeof createObject === 'function'
+    ? createObject
+    : () => createObject.clone();
+
   return points.map(function (point, index) {
-    return moveTo(object.clone(), path, [0, 0, 1], (1 / points.length) * index);
+    return moveTo(instantiate(), path, [0, 0, 1], (1 / points.length) * index);
   })
   .reduce(function (group, object) {
     return group.add(object);

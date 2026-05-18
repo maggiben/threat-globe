@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as TWEEN from 'tween';
+import { Tween, update, Group, Easing }  from '@tweenjs/tween.js';
 
 function filterXXX(geo, names) {
   var features = geo.features.filter(feature => {
@@ -48,10 +48,10 @@ export default class Marker {
     const point = this.mapPoint(latitude, longitude, radius + altitude);
     const mesh = new THREE.Mesh( sphere, material );
     mesh.position.set(point.x, point.y, point.z);
-    new TWEEN.default.Tween(material)
+    new Tween(material)
       .delay(200)
       .to({opacity: 1}, 1000)
-      .easing(TWEEN.default.Easing.Quartic.Out)
+      .easing(Easing.Quartic.Out)
       .repeat(Infinity)
       .start();  
 
@@ -116,10 +116,10 @@ export default class Marker {
     const texture = new THREE.Texture(canvas);
 
     let attributes = { opacity: 1, radius: 0, border: 8 };
-    new TWEEN.default.Tween( attributes )
+    new Tween( attributes )
       .delay( 200 )
       .to( { opacity: 0, radius: 40, border: 1 }, 1000 )
-      .easing(TWEEN.default.Easing.Quartic.Out)
+      .easing(Easing.Quartic.Out)
       .onUpdate(function(progress) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         me.drawRing (ctx, canvas.width / 2, canvas.height / 2, this.radius, this.border, this.opacity)

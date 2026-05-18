@@ -1,6 +1,6 @@
 // Hash lookup table as defined by Ken Perlin.  This is a randomly
 // arranged array of all numbers from 0-255 inclusive.
-const permutation = Array.from({length: 0xFF}, (v, i) => i).reduce((acc, el) => {
+const permutation = Array.from({length: 256}, (v, i) => i).reduce((acc, el) => {
   acc.push(el);
   let i = Math.floor(Math.random() * (acc.length));
   [acc[i], acc[acc.length - 1]] = [acc[acc.length - 1], acc[i]];

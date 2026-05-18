@@ -1,9 +1,7 @@
 import timesync from 'timesync';
 import axios from 'axios';
-import './Main.css!'
+import './Main.css'
 // import Socket from 'Socket';
-import Globe from './Globe/Globe';
-import Rings from './Rings/Rings';
 
 const params = (new URL(window.location)).searchParams;
 const container = document.getElementById('stage');
@@ -19,8 +17,21 @@ const options = {
   }
 };
 
-const rings = window.rings = new Rings(container, options);
-rings.animate();
+async function boot() {
+  if (scene === 'globe') {
+    try {
+      const { default: Globe } = await import('./Globe/Globe');
+      const globe = window.globe = new Globe(container, options);
+      globe.animate();
+      return;
+    } catch (error) {
+      console.error('Failed to start globe scene, falling back to rings.', error);
+    }
+  }
 
-// const globe = new Globe(container, options);
-// globe.animate();
+  const { default: Rings } = await import('./Rings/Rings');
+  const rings = window.rings = new Rings(container, options);
+  rings.animate();
+}
+
+boot();

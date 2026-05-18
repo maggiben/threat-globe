@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Scene Player</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv='Cache-Control' content='no-cache, no-store, must-revalidate'>
+  <meta http-equiv='Pragma' content='no-cache'>
+  <meta http-equiv='Expires' content='0'>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stats.js/r16/Stats.min.js"></script>
+
+  <style>
+    html, body {
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .stats {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+    }
+    
+    .stage canvas {
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/index-D4PHbSpb.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BmtWQ3nA.css">
+</head>
+<body>
+  <div class="stats" id="stats"></div>
+  <div id="stage" class="stage"></div>
+</body>
+
+</html>

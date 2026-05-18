@@ -1,16 +1,12 @@
-import * as THREE from 'THREE';
-import EffectComposer, { RenderPass, ShaderPass, CopyShader } from 'three-effectcomposer-es6';
-import 'wagner/';
-import 'wagner/base';
-import * as TWEEN from 'tween';
-import * as OrbitControls from 'three-orbitcontrols';
+import * as THREE from 'three';
+import { Tween, update, Group }  from '@tweenjs/tween.js';
 // import * as Debug from 'debug';
 import throttle from 'lodash/throttle';
 
 import Stage from '../common/Stage';
 import Ellipse from '../common/Ellipse';
 import Lights from '../common/Lights';
-import { Camera, createCubeCameras, createPerspectiveCamera, setupControls } from '../common/Camera';
+import { createCubeCameras, createPerspectiveCamera, setupControls } from '../common/Camera';
 import GroupEx from '../common/GroupEx';
 import * as Utils from '../common/Utils';
 import * as Materials from './Materials';
@@ -34,6 +30,8 @@ export default class Rings {
       segments: 24
     }, options);
 
+    this.tweenGroup = new Group();
+
     this.path = new Ellipse(this.options.radius, this.options.radius);
 
     this.groups = ['fixed', 'actors', 'cameras'].reduce(function (group, name) {
@@ -50,6 +48,7 @@ export default class Rings {
     this.stage = new Stage(element);
     this.stats = this.stage.showStats();
     this.renderer = this.stage.createRenderer(this.options.view);
+    this.renderer.setClearColor(0x101820);
 
     // this.stage.helpers(this.scene);
 
@@ -76,12 +75,13 @@ export default class Rings {
 
     /* Lights */
     this.groups.lights = new Lights(Scenario.lights);
+    this.groups.lights.add(new THREE.AmbientLight(0x404040, 0.7));
     // this.addCameraLight(this.groups.lights);
     this.scene.add(this.groups.lights);
 
     /* Actors */
-    this.groups.actors.add(Actors.glowBall(this.path));
-    this.groups.actors.add(Utils.repeatObjectsAlongPath(Actors.donut(), this.path, this.options.segments));
+    this.groups.actors.add(Actors.glowBall(this.path, this.tweenGroup));
+    this.groups.actors.add(Utils.repeatObjectsAlongPath(Actors.donut, this.path, this.options.segments));
     this.scene.add(this.groups.actors);
     this.groups.actors.add(this.demo());
 
@@ -103,9 +103,12 @@ export default class Rings {
     this.animateActors(this.path);
 
     element.appendChild(this.renderer.domElement);
+
+    this.animate();
   }
 
   animateObjectsAlongPath (objects, path, offset) {
+    console.log('animateObjectsAlongPath')
     const up = new THREE.Vector3(0, 0, 1);
     const axis = new THREE.Vector3();
 
@@ -115,20 +118,15 @@ export default class Rings {
     const moveDemo = Utils.translateFromPath(objects.demo, path, true);
     const moveLight = Utils.translateFromPath(objects.light, path, true);
 
-    const tween = new TWEEN.default.Tween({ position: 1 })
+    const tween = new Tween({ position: 1 }, this.tweenGroup)
       .to({ position: 0 }, 90000)
-      .onUpdate(function(progress) {
-        const { position } = this;
-        const point_z = path.getPoint(this.position + 0.0001);
+      .onUpdate(({ position }) => {
+        const point_z = path.getPoint((position + 0.0001) % 1);
 
         moveCamera(position);
         moveCubeCamera_a(position);
         moveCubeCamera_b(position);
-        moveDemo(position - 0.010);
-
-        /* anda */
-        // objects.light.position.copy(point_z);
-        // objects.light.target = objects.camera;
+        // moveDemo((position - 0.010 + 1) % 1);
 
       })
       .repeat(Infinity)
@@ -148,7 +146,7 @@ export default class Rings {
 
   demo () {
     const cubeCamera = this.cubeCameras.getObjectByType('CubeCamera');
-    const geometry = new THREE.SphereBufferGeometry( 1, 64, 64 );
+    const geometry = new THREE.SphereGeometry( 1, 64, 64 );
     const mesh = new THREE.Mesh(geometry, Materials.mirror(cubeCamera.renderTarget.texture));
     mesh.name = 'demo';
     return mesh;
@@ -174,20 +172,20 @@ export default class Rings {
       // pingpong
       if ( count % 2 === 0 ) {
         demo.material.envMap = cubeCamera_a.renderTarget.texture;
-        cubeCamera_b.updateCubeMap( renderer, scene );
+        cubeCamera_b.update(renderer, scene);
       } else {
         demo.material.envMap = cubeCamera_b.renderTarget.texture;
-        cubeCamera_a.updateCubeMap( renderer, scene );
+        cubeCamera_a.update(renderer, scene);
       }
       count ++;
       demo.visible = true;
     }
 
-    function render(time) {
-      if(demo) {
-         updateEnv();
+    const render = (time) => {
+      if (demo) {
+        updateEnv();
       }
-      TWEEN.default.update(time);
+      this.tweenGroup.update(time);
       renderer.render(scene, camera);
       controls.update();
     }
@@ -195,9 +193,10 @@ export default class Rings {
     function loop(time) {
       stats.update();
       render(time);
-      const animationId = requestAnimationFrame(loop.bind(this));
+      requestAnimationFrame(loop);
     }
-    loop.apply(this, [performance.now()]);
+
+    requestAnimationFrame(loop);
   }
 }
 

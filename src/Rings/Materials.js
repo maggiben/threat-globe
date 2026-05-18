@@ -1,4 +1,4 @@
-import * as THREE from 'THREE';
+import * as THREE from 'three';
 import { proceduralTexture } from '../common/Textures';
 
 const glossMaterial = function () {
@@ -12,7 +12,7 @@ const glossMaterial = function () {
     side: THREE.DoubleSide,
     specular: 0x111111,
     shininess: 200,
-    shading: THREE.FlatShading,
+    flatShading: true,
     map: texture,
     specularMap: texture,
     bumpMap: texture,
@@ -25,31 +25,35 @@ const glossMaterial = function () {
   return material;
 }
 
-const donutMaterial = function () {
+const createDonutMaterial = function () {
   const bump = proceduralTexture('noise', 512, 512, 75);
-  const roughness = proceduralTexture('perlin', 512, 512, 75);
+  const spots = proceduralTexture('cow', 128, 128);
+
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  spots.wrapS = spots.wrapT = THREE.RepeatWrapping;
 
   bump.repeat.set(Math.random() * 124, Math.random() * 124);
+  spots.repeat.set(2 + Math.random() * 2, 2 + Math.random() * 2);
   bump.offset.set(Math.random() * 10, Math.random() * 10);
-  roughness.offset.set(Math.random() * 10, Math.random() * 10);
+  spots.offset.set(Math.random() * 10, Math.random() * 10);
+
+  bump.colorSpace = THREE.NoColorSpace;
+  spots.colorSpace = THREE.SRGBColorSpace;
 
   const material = new THREE.MeshStandardMaterial({
-    color: 0x222222,
+    color: 0xffffff,
     side: THREE.DoubleSide,
-    map: roughness,
-    roughness: 0.6,
-    emissive: 0x111111,
-    metalness: 0.5,
+    map: spots,
+    roughness: 0.45,
+    metalness: 0.05,
     bumpMap: bump,
-    emissiveMap: roughness,
-    roughnessMap: bump,
-    metalnessMap: roughness,
-    bumpScale: 0.01
+    bumpScale: 0.008
   });
 
   material.name = 'donut';
+
   return material;
-}
+};
 
 const mirrorMaterial = function (envMap) {
   const material = new THREE.MeshBasicMaterial({
@@ -87,7 +91,8 @@ export const simplify = function (container) {
   }
 }
 export const mirror = mirrorMaterial;
-export const donut = donutMaterial();
+export { createDonutMaterial };
+export const donut = createDonutMaterial();
 export const bump = proceduralTexture('noise', 512, 512, 75);
 export const roughness = proceduralTexture('perlin', 128, 128, 75);
 
@@ -98,5 +103,5 @@ export const phong = new THREE.MeshPhongMaterial({
   side: THREE.DoubleSide,
   specular: 0x009900,
   shininess: 1,
-  shading: THREE.FlatShading
+  flatShading: true
 });

@@ -1,9 +1,7 @@
 import * as THREE from 'three';
-import * as TWEEN from 'tween';
-import * as OrbitControls from 'three-orbitcontrols';
+import { Tween, update, Group, Easing }  from '@tweenjs/tween.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Stage from '../common/Stage';
-import Maps from './Maps';
-import Widgets from './Widgets';
 import throttle from 'lodash/throttle';
 
 export default class Globe {
@@ -27,14 +25,23 @@ export default class Globe {
     }, options);
 
     this.container = container;
+    this.tweenGroup = new Group();
     this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x0b1020);
     this.stage = new Stage(container);
+    this.stage.scene = this.scene;
     this.stats = this.stage.showStats();
     this.renderer = this.stage.createRenderer(this.options.view);
+    this.renderer.setClearColor(0x102040);
     this.camera = this.stage.createCamera(this.options.view);
+    this.stage.background();
     this.scene.add(this.camera);
 
     this.controls = this.stage.setupControls();
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    keyLight.position.set(600, 300, 800);
+    this.scene.add(keyLight);
     // this.helpers();
 
     // this.world = new THREE.Group();
@@ -166,12 +173,12 @@ export default class Globe {
     const { scene, camera, renderer, stats, planet, options, controls } = this;
     function render(time) {
       // planet.rotation.y -= options.rotationSpeed;
-      TWEEN.default.update(time);
+      update(time);
       renderer.render(scene, camera);
       controls.update();
     }
 
-    const tween = new TWEEN.default.Tween(planet.rotation)
+    const tween = new Tween(planet.rotation, this.tweenGroup)
       .to({
         y: Math.PI * 2
       }, 15000)
@@ -195,7 +202,7 @@ export default class Globe {
   setupControls () {
     const { scene, camera, renderer } = this;
     //controls
-    const controls = new OrbitControls.default(camera, renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 0, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
@@ -224,21 +231,19 @@ export default class Globe {
     //const verticalOffset = 0.1;
     const { planet } = this;
     const verticalOffset = 0;
-    const tween = new TWEEN.default.Tween(planet.rotation)
+    const tween = new Tween(planet.rotation, this.tweenGroup)
     .to({
       x: latitude * ( Math.PI / 180 ) - verticalOffset,
       y: ( 90 - longitude ) * ( Math.PI / 180 )
     }, delay)
-    .easing(TWEEN.default.Easing.Quartic.InOut)
+    .easing(Easing.Quartic.InOut)
     .start();
   }
 
   fakeEarth (radius) {
-    const loader = new THREE.TextureLoader();
-    const material = new THREE.MeshBasicMaterial( {
-      color: 0xFFFFFF,
-      blending: THREE.NormalBlending,
-      wireframe: true
+    const material = new THREE.MeshBasicMaterial({
+      color: 0x00d8ff,
+      wireframe: false
     });
     const geometry = new THREE.SphereGeometry( radius, 32, 32 );
     const sphere = new THREE.Mesh( geometry, material );

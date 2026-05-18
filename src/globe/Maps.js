@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as TWEEN from 'tween';
+import { Tween, update, Group, Easing }  from '@tweenjs/tween.js';
 import turf from 'turf';
 import axios from 'axios';
 
@@ -172,10 +172,10 @@ export default class Maps {
     // }
     // tweens[0].delay(2000).start();
 
-    new TWEEN.Tween({ r: 1, g: 0, b: 0 })
+    new Tween({ r: 1, g: 0, b: 0 })
       .delay(200)
       .to({ r: 1, g: 1, b: 1 }, 1000)
-      .easing(TWEEN.Easing.Quartic.Out)
+      .easing(Easing.Quartic.Out)
       .onUpdate(function (progress) {
         colorPoints.forEach(colorIndex => {
           geometry.colors[colorIndex].setRGB(this.r, this.g, this.b);

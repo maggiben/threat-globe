@@ -1,6 +1,6 @@
-import * as THREE from 'THREE';
+import * as THREE from 'three';
 import * as TWEEN from 'tween';
-import * as OrbitControls from 'three-orbitcontrols';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { View } from '../common/Stage';
 import GroupEx from '../common/GroupEx';
 
@@ -24,12 +24,14 @@ export const createCameraHelper = function ({fullWidth, fullHeight, x, y, width,
 export const createCubeCameras = function () {
   const group = new GroupEx('cubeCameras');
 
-  const cubeCamera_a = new THREE.CubeCamera(1, 2000, 512);
-  cubeCamera_a.renderTarget.texture.minFilter = THREE.LinearMipMapLinearFilter;
+  const renderTargetA = new THREE.WebGLCubeRenderTarget(512);
+  renderTargetA.texture.minFilter = THREE.LinearMipmapLinearFilter;
+  const cubeCamera_a = new THREE.CubeCamera(1, 2000, renderTargetA);
   cubeCamera_a.name = 'cubeCamera_a';
 
-  const cubeCamera_b = new THREE.CubeCamera(1, 2000, 512);
-  cubeCamera_b.renderTarget.texture.minFilter = THREE.LinearMipMapLinearFilter;
+  const renderTargetB = new THREE.WebGLCubeRenderTarget(512);
+  renderTargetB.texture.minFilter = THREE.LinearMipmapLinearFilter;
+  const cubeCamera_b = new THREE.CubeCamera(1, 2000, renderTargetB);
   cubeCamera_b.name = 'cubeCamera_b';
 
   group.add(cubeCamera_a);
@@ -39,7 +41,7 @@ export const createCubeCameras = function () {
 }
 
 export const setupControls = function (camera, renderer) {
-  const controls = new OrbitControls.default(camera, renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 0, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;

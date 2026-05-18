@@ -1,7 +1,7 @@
 //import { Scene, PerspectiveCamera, WebGLRenderer, BoxGeometry, MeshBasicMaterial, Mesh } from 'three';
-import * as TWEEN from 'tween';
+import { Tween, update, Group, Easing }  from '@tweenjs/tween.js';
 import * as THREE from 'three';
-import * as OrbitControls from 'three-orbitcontrols';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export class View {
   static screen = {
@@ -84,7 +84,7 @@ export default class Stage extends View {
 
   helpers (scene) {
     const helpers = new THREE.Group();
-    const axisHelper = new THREE.AxisHelper(50);
+    const axisHelper = new THREE.AxesHelper(50);
     const gridHelper = new THREE.GridHelper(1000, 1000, 0x0000ff, 0x808080);
     helpers.add(axisHelper);
     // helpers.append(gridHelper);
@@ -94,7 +94,7 @@ export default class Stage extends View {
   setupControls () {
     const { camera, renderer } = this;
     //controls
-    const controls = new OrbitControls.default(camera, this.renderer.domElement);
+    const controls = new OrbitControls(camera, this.renderer.domElement);
     controls.target.set(0, 0, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
@@ -111,18 +111,18 @@ export default class Stage extends View {
       //map: this.makeTexture(),
       transparent: true,
       blending: THREE.AdditiveBlending,
-      opacity: 0
+      opacity: 1
     });
 
     let plate = new THREE.Mesh( new THREE.PlaneGeometry( 1920, 1200, 1, 1 ),  plateMaterial);
     plate.scale.x = plate.scale.y = 2;
     plate.position.z -= 1175;
 
-    const tween = new TWEEN.Tween(plateMaterial)
+    const tween = new Tween(plateMaterial)
     .to({
       opacity: 1
     }, 2000)
-    .easing( TWEEN.Easing.Quartic.InOut )
+    .easing( Easing.Quartic.InOut )
     .start();
 
     this.scene.add(plate);

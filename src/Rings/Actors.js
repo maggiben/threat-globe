@@ -1,5 +1,5 @@
-import * as THREE from 'THREE';
-import * as TWEEN from 'tween';
+import * as THREE from 'three';
+import { Tween } from '@tweenjs/tween.js';
 
 import * as Utils from '../common/Utils';
 import * as Materials from './Materials';
@@ -9,7 +9,7 @@ import Algebra from '../common/Algebra';
 
 export const donut = function () {
   const geometry = new THREE.TorusGeometry(2, 0.5, 48, 48)
-  const mesh = new THREE.Mesh(geometry, Materials.donut);
+  const mesh = new THREE.Mesh(geometry, Materials.createDonutMaterial());
   mesh.name = 'donut';
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -36,7 +36,7 @@ export const tube = function (radius, segments = 25) {
   const radiusSegments = 16;
   const closed = true;
 
-  const geometry = new THREE.TubeBufferGeometry(path, pathSegments, tubeRadius, radiusSegments, closed);
+  const geometry = new THREE.TubeGeometry(path, pathSegments, tubeRadius, radiusSegments, closed);
   const material = new THREE.MeshPhongMaterial({
     color: 0xFFFF00,
   });
@@ -47,7 +47,7 @@ export const tube = function (radius, segments = 25) {
 }
 
 export const ball = function (envMap) {
-  const geometry = new THREE.SphereBufferGeometry( 1, 32, 32 );
+  const geometry = new THREE.SphereGeometry( 1, 32, 32 );
   const mesh = new THREE.Mesh(geometry, Materials.mirror(envMap));
   mesh.name = 'demo';
   return mesh;
@@ -66,24 +66,39 @@ export const drawTiny = function (width, height, depth, position) {
   return mesh;
 }
 
-export const glowBall = function (path, color = 0xFF00FF) {
+export const glowBall = (
+  path,
+  tweenGroup,
+  color = 0xff00ff
+) => {
+
+  const geometry = new THREE.SphereGeometry(0.5, 32, 32);
+  const material = new THREE.MeshBasicMaterial({
+    color
+  });
+  const sphere = new THREE.Mesh(geometry, material);
   const light = new THREE.PointLight(color, 4, 50);
-  light.add(
-    new THREE.Mesh(
-      new THREE.SphereGeometry(0.5, 32, 32),
-      new THREE.MeshBasicMaterial({ color })
-    )
-  );
 
   light.castShadow = true;
+  light.add(sphere);
 
-  new TWEEN.default.Tween({position: 1})
-    .to({position: 0}, 10000)
-    .onUpdate(function(progress) {
-      Utils.moveTo(light, path, [0, 0, 1], this.position);
+  new Tween(
+    { position: 1 },
+    tweenGroup
+  )
+    .to({ position: 0 }, 10000)
+    .onUpdate(({ position }) => {
+
+      Utils.moveTo(
+        light,
+        path,
+        [0, 0, 1],
+        position
+      );
+
     })
     .repeat(Infinity)
     .start();
 
   return light;
-}
+};

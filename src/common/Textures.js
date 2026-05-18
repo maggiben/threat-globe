@@ -27,35 +27,71 @@ const noise = function (width, height, amount = 100) {
 }
 
 
+const fbm = function (perlin, x, y, octaves = 4) {
+  let value = 0;
+  let amplitude = 1;
+  let frequency = 1;
+  let max = 0;
+
+  for (let o = 0; o < octaves; o++) {
+    value += perlin.noise(x * frequency, y * frequency, 0) * amplitude;
+    max += amplitude;
+    amplitude *= 0.5;
+    frequency *= 2;
+  }
+
+  return value / max * 0.5 + 0.5;
+};
+
 const perlin = function (width, height) {
   const { canvas, context, imageData } = createCanvas(width, height);
-  //tooloud.default.Perlin.setSeed(Math.floor(Math.random() * 10000));
   const perlin = new Perlin(Math.random() * 10000);
 
   for (let i = 0; i < width; i++) {
     for (let j = 0; j < height; j++) {
-      let index = (i + j * width) * 4;
+      const index = (i + j * width) * 4;
+      const scale = 8;
+      const x = scale * (i / width);
+      const y = scale * (j / height);
+      const v = Math.floor(255 * fbm(perlin, x, y));
 
-      // In one go:
-      let x = 15 * (i / width),
-          y = 5 * (j / height),         // You can use different scale values for each coordinate
-          z = 0;
-
-      let n = perlin.noise(x, y, z),  // calculate noise value at x, y, z
-          r = Math.floor(255 * n),
-          g = Math.floor(255 * n),
-          b = Math.floor(255 * n);
-
-      imageData.data[index + 0] = r;            // R
-      imageData.data[index + 1] = g;            // G
-      imageData.data[index + 2] = b;            // B
-      imageData.data[index + 3] = 255;          // A
+      imageData.data[index + 0] = v;
+      imageData.data[index + 1] = v;
+      imageData.data[index + 2] = v;
+      imageData.data[index + 3] = 255;
     }
   }
 
   context.putImageData(imageData, 0, 0);
   return canvas;
-}
+};
+
+/* Holstein-style spots: layered noise, hard threshold → black patches on white */
+const cow = function (width, height) {
+  const { canvas, context, imageData } = createCanvas(width, height);
+  const perlin = new Perlin(Math.random() * 10000);
+  const scale = 3 + Math.random() * 2;
+  // Low noise → black spot; high noise → white hide (~30–45% black)
+  const threshold = 0.38 + Math.random() * 0.12;
+
+  for (let i = 0; i < width; i++) {
+    for (let j = 0; j < height; j++) {
+      const index = (i + j * width) * 4;
+      const x = scale * (i / width);
+      const y = scale * (j / height);
+      const n = fbm(perlin, x, y);
+      const v = n < threshold ? 0 : 255;
+
+      imageData.data[index + 0] = v;
+      imageData.data[index + 1] = v;
+      imageData.data[index + 2] = v;
+      imageData.data[index + 3] = 255;
+    }
+  }
+
+  context.putImageData(imageData, 0, 0);
+  return canvas;
+};
 
 const worley = function (width, height, amount = 100) {
   const { canvas, context, imageData } = createCanvas(width, height);
@@ -84,15 +120,15 @@ const worley = function (width, height, amount = 100) {
 export const generators = {
   noise,
   perlin,
+  cow,
   worley
 };
 
 export const proceduralTexture = function (generator, ...options) {
   const texture = new THREE.CanvasTexture(generators[generator](...options));
   texture.anisotropy = 2;
-  // texture.repeat.set(3, 3);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.format = THREE.RGBFormat;
+  texture.needsUpdate = true;
   return texture;
 }
 
