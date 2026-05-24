@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
+import { DEV_PORT, DEV_ORIGIN } from './dev.config.js';
 import { getAttackPool } from './server/attacks-handler.js';
 
 async function handleAttacksRequest(req, res) {
   if (!req.url?.startsWith('/api/attacks')) return false;
   try {
-    const url = new URL(req.url, 'http://localhost');
+    const url = new URL(req.url, DEV_ORIGIN);
     const mode = url.searchParams.get('mode');
     const data =
       mode === 'pool'
@@ -33,6 +34,12 @@ function attacksApiMiddleware() {
 }
 
 export default defineConfig({
+  server: {
+    port: DEV_PORT,
+  },
+  preview: {
+    port: DEV_PORT,
+  },
   build: {
     outDir: 'dist',
   },

@@ -1,7 +1,8 @@
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
+import { DEV_ORIGIN } from '../dev.config.js';
 
-const url = process.env.WEBGL_TEST_URL ?? 'http://localhost:5175/';
+const url = process.env.WEBGL_TEST_URL ?? `${DEV_ORIGIN}/`;
 const minNonBlackRatio = Number(process.env.WEBGL_MIN_NON_BLACK_RATIO ?? '0.01');
 const timeoutMs = Number(process.env.WEBGL_TEST_TIMEOUT_MS ?? '20000');
 
