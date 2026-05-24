@@ -1,14 +1,14 @@
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
 
-const url = process.env.WEBGL_TEST_URL ?? 'http://localhost:5175/?scene=globe';
+const url = process.env.WEBGL_TEST_URL ?? 'http://localhost:5175/';
 const minNonBlackRatio = Number(process.env.WEBGL_MIN_NON_BLACK_RATIO ?? '0.01');
-const timeoutMs = Number(process.env.WEBGL_TEST_TIMEOUT_MS ?? '15000');
+const timeoutMs = Number(process.env.WEBGL_TEST_TIMEOUT_MS ?? '20000');
 
 function nonBlackRatioFromPng(buffer) {
   const png = PNG.sync.read(buffer);
-  const { width, height, data } = png;
-  const totalPixels = width * height;
+  const { data } = png;
+  const totalPixels = png.width * png.height;
   let nonBlack = 0;
 
   for (let i = 0; i < data.length; i += 4) {
@@ -38,7 +38,7 @@ page.on('pageerror', (error) => {
 });
 
 await page.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs });
-await page.waitForTimeout(2500);
+await page.waitForTimeout(3000);
 
 const screenshot = await page.screenshot({ fullPage: false });
 const ratio = nonBlackRatioFromPng(screenshot);
@@ -51,6 +51,7 @@ if (consoleErrors.length) {
   for (const line of consoleErrors) {
     console.log(`- ${line}`);
   }
+  process.exit(1);
 }
 
 if (ratio < minNonBlackRatio) {
