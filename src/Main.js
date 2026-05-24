@@ -1,5 +1,5 @@
 import './Main.css';
-import Globe from './Globe/Globe';
+import Globe from './globe/Globe';
 
 const params = new URL(window.location).searchParams;
 const container = document.getElementById('stage');

@@ -53,7 +53,7 @@ npm run build
 
 ## Globe alignment with the background photo
 
-Tune `src/Globe/backgroundLayout.js` — `globeCenter`, `globeRadius`.
+Tune `src/globe/backgroundLayout.js` — `globeCenter`, `globeRadius`.
 
 ## Test
 

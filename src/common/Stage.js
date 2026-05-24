@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { CAMERA_DISTANCE } from '../Globe/backgroundLayout.js';
+import { CAMERA_DISTANCE } from '../globe/backgroundLayout.js';
 
 export class View {
   static createCamera({ fullWidth, fullHeight, x, y, width, height }) {
