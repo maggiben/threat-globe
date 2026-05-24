@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import * as TWEEN from 'tween';
+import { GLOBE_COLORS } from './Maps';
 
 export default class Label {
-  constructor (text, latitude, longitude, radius = 400) {
+  constructor(text, latitude, longitude, radius = 400) {
+    const landHex = `#${GLOBE_COLORS.land.toString(16).padStart(6, '0')}`;
     const options = {
-      labelColor: '#FFFFFF',
-      font: 'Verdana'
+      labelColor: landHex,
+      font: 'Verdana',
     };
 
     const label = this.createLabel(text, 12, options.labelColor, options.font);
