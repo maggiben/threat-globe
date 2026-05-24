@@ -1,4 +1,5 @@
 .DS_Store
-server/node_modulestmp/
+dist/
+server/node_modules/
 tmp/
 **/node_modules/
