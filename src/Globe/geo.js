@@ -19,6 +19,23 @@ export function surfaceRadius(baseRadius) {
   return baseRadius + SURFACE_OFFSET;
 }
 
+/** SLERP on the unit sphere (Vector3.slerp was removed in Three.js r152+) */
+function slerpUnitVectors(u0, u1, t, target = new THREE.Vector3()) {
+  const dot = Math.max(-1, Math.min(1, u0.dot(u1)));
+  const theta = Math.acos(dot);
+  if (theta < 1e-6) {
+    return target.copy(u0).lerp(u1, t).normalize();
+  }
+  const sinTheta = Math.sin(theta);
+  const a = Math.sin((1 - t) * theta) / sinTheta;
+  const b = Math.sin(t * theta) / sinTheta;
+  return target.set(
+    a * u0.x + b * u1.x,
+    a * u0.y + b * u1.y,
+    a * u0.z + b * u1.z
+  );
+}
+
 /** Great-circle arc hugging the sphere; slight lift at midpoint only */
 export function greatCircleArcPoints(start, end, segments, peakAltitude = 0.07) {
   const u0 = start.clone().normalize();
@@ -30,13 +47,14 @@ export function greatCircleArcPoints(start, end, segments, peakAltitude = 0.07) 
 
   const baseRadius = (start.length() + end.length()) * 0.5;
   const points = [];
+  const dir = new THREE.Vector3();
 
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
-    const dir = u0.clone().slerp(u1, t).normalize();
+    slerpUnitVectors(u0, u1, t, dir);
     const lift = peakAltitude * Math.sin(Math.PI * t);
     const r = baseRadius * (1 + lift);
-    points.push(dir.multiplyScalar(r));
+    points.push(dir.clone().multiplyScalar(r));
   }
 
   return points;

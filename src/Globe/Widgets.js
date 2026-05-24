@@ -28,6 +28,7 @@ class Topu {
       transparent: true,
       blending: THREE.AdditiveBlending,
       opacity: 0.07,
+      depthWrite: false,
     });
     return new THREE.Mesh(geometry, material);
   }

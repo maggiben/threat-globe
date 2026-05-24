@@ -22,8 +22,15 @@ export default class AttackFeed {
   }
 
   start() {
+    this.useFallbackPool('starting');
     this.refreshPool();
     this.poolTimer = setInterval(() => this.refreshPool(), POOL_REFRESH_MS);
+  }
+
+  useFallbackPool(reason) {
+    this.sources = FALLBACK_SOURCES;
+    this.targets = FALLBACK_TARGETS;
+    console.info(`Attack pool: demo arcs (${reason}) until live pool loads`);
   }
 
   stop() {
@@ -51,15 +58,18 @@ export default class AttackFeed {
       const data = await res.json();
       if (data.sources?.length) {
         this.sources = data.sources;
-        this.targets = data.targets || [];
+        this.targets =
+          data.targets?.length > 0 ? data.targets : FALLBACK_TARGETS;
         console.info(
           `Attack pool loaded: ${this.sources.length} sources (${(data.feeds || []).join(', ')})`
         );
+      } else {
+        console.warn('Attack pool: empty response — using demo sources');
+        this.useFallbackPool('empty API response');
       }
     } catch (err) {
       console.warn('Attack pool:', err.message);
-      if (!this.sources.length) this.sources = FALLBACK_SOURCES;
-      if (!this.targets.length) this.targets = FALLBACK_TARGETS;
+      this.useFallbackPool(err.message);
     } finally {
       this.loadingPool = false;
     }

@@ -12,7 +12,8 @@ const ET_COMPROMISED_URL =
 const FIREHOL_L1_URL =
   'https://raw.githubusercontent.com/firehol/blocklist-ipsets/master/firehol_level1.netset';
 
-const IP_API_BATCH = 'http://ip-api.com/batch?fields=status,countryCode,lat,lon,query';
+const IP_API_BATCH =
+  'https://ip-api.com/batch?fields=status,countryCode,lat,lon,query';
 
 export const SENSOR_TARGETS = [
   { country: 'US', latitude: 38.9072, longitude: -77.0369 },

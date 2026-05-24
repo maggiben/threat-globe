@@ -33,7 +33,8 @@ export default class AttackArc {
       color,
       blending: THREE.AdditiveBlending,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
+      depthTest: false,
       depthWrite: false,
     });
 
@@ -42,7 +43,7 @@ export default class AttackArc {
     this.geometry = geometry;
     this.positions = positions;
 
-    const headSize = Math.max(1.5, surfaceR * 0.006);
+    const headSize = Math.max(2.5, surfaceR * 0.01);
     this.head = new THREE.Mesh(
       new THREE.SphereGeometry(headSize, 8, 8),
       new THREE.MeshBasicMaterial({
@@ -50,6 +51,7 @@ export default class AttackArc {
         transparent: true,
         opacity: 1,
         blending: THREE.AdditiveBlending,
+        depthTest: false,
         depthWrite: false,
       })
     );
